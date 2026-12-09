@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Pengumpulan Project Siswa - SMAN 1 Tasikmalaya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS untuk Ekspor Excel (.xlsx) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, #fdf4ff 45%, #f0fdf4 100%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #818cf8, #c084fc);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-white/80 backdrop-blur-md border-b border-indigo-100 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white p-2.5 rounded-2xl shadow-lg shadow-indigo-200/80">
+                    <i data-lucide="rocket" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent tracking-tight leading-none">Project KKA</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 rounded-full border border-amber-200">SMAN 1 Tasikmalaya</span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium mt-0.5">Showcase & Pengumpulan Project Kelas X </p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Indikator Status Guru -->
+                <div id="teacherBadge" class="hidden items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-700 rounded-xl text-xs font-bold shadow-xs">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Mode Guru</span>
+                    <button onclick="logoutTeacher()" class="ml-1 text-rose-600 hover:underline font-extrabold" title="Keluar Mode Guru">Keluar</button>
+                </div>
+
+                <!-- Tombol Khusus Guru -->
+                <button id="btnScriptGuide" onclick="toggleScriptModal(true)" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-800 bg-amber-100 hover:bg-amber-200 rounded-xl transition-colors" title="Lihat Kode Google Apps Script">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Script G-Sheet</span>
+                </button>
+
+                <button id="btnExportExcel" onclick="exportToExcel()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-xl transition-colors" title="Unduh Rekap Excel (.xlsx)">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span class="hidden md:inline">Ekspor Excel</span>
+                </button>
+
+                <button onclick="toggleFormModal(true)" class="inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 rounded-2xl shadow-md shadow-indigo-200 transition-all active:scale-95">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Kumpulkan Project</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Banner Status Koneksi Google Sheet -->
+        <div id="gsheetStatusBanner" class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white shadow-md shadow-indigo-200/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-white/20 backdrop-blur-xs rounded-xl shrink-0">
+                    <i data-lucide="database" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <span class="font-bold">Sinkronisasi Google Sheet:</span> 
+                    <span id="gsheetStatusText" class="text-indigo-100">Siap terhubung (Hardcoded Apps Script URL aktif).</span>
+                </div>
+            </div>
+            <button onclick="syncFromGoogleSheet()" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-indigo-700 hover:bg-indigo-50 rounded-xl font-bold text-xs shadow-xs transition-all shrink-0 active:scale-95">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="syncIcon"></i>
+                <span>Muat Ulang Data</span>
+            </button>
+        </div>
+
+        <!-- Statistik Ringkas (Hanya Total, Jumlah Kelas, Jumlah Kelompok) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div class="bg-gradient-to-br from-blue-500 to-indigo-600 p-5 rounded-2xl text-white shadow-lg shadow-blue-200/70 flex items-center justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs sm:text-sm text-blue-100 font-semibold uppercase tracking-wider">Total Project</p>
+                    <h3 id="stat-total" class="text-2xl sm:text-3xl font-extrabold mt-1">0</h3>
+                </div>
+                <div class="p-3.5 bg-white/20 backdrop-blur-xs rounded-2xl relative z-10">
+                    <i data-lucide="layers" class="w-7 h-7 text-white"></i>
+                </div>
+                <div class="w-24 h-24 bg-white/10 rounded-full absolute -bottom-8 -right-8"></div>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-500 to-teal-600 p-5 rounded-2xl text-white shadow-lg shadow-emerald-200/70 flex items-center justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs sm:text-sm text-emerald-100 font-semibold uppercase tracking-wider">Jumlah Kelas</p>
+                    <h3 id="stat-classes" class="text-2xl sm:text-3xl font-extrabold mt-1">0</h3>
+                </div>
+                <div class="p-3.5 bg-white/20 backdrop-blur-xs rounded-2xl relative z-10">
+                    <i data-lucide="school" class="w-7 h-7 text-white"></i>
+                </div>
+                <div class="w-24 h-24 bg-white/10 rounded-full absolute -bottom-8 -right-8"></div>
+            </div>
+
+            <div class="bg-gradient-to-br from-fuchsia-500 to-pink-600 p-5 rounded-2xl text-white shadow-lg shadow-pink-200/70 flex items-center justify-between relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs sm:text-sm text-pink-100 font-semibold uppercase tracking-wider">Jumlah Kelompok</p>
+                    <h3 id="stat-groups" class="text-2xl sm:text-3xl font-extrabold mt-1">0</h3>
+                </div>
+                <div class="p-3.5 bg-white/20 backdrop-blur-xs rounded-2xl relative z-10">
+                    <i data-lucide="users" class="w-7 h-7 text-white"></i>
+                </div>
+                <div class="w-24 h-24 bg-white/10 rounded-full absolute -bottom-8 -right-8"></div>
+            </div>
+        </div>
+
+        <!-- Bar Pencarian & Filter -->
+        <div class="bg-white/90 backdrop-blur-xs p-4 rounded-2xl border border-indigo-100 shadow-sm mb-6 flex flex-col sm:flex-row gap-3 justify-between items-center">
+            <div class="relative w-full sm:w-96">
+                <i data-lucide="search" class="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="searchInput" oninput="renderProjects()" placeholder="Cari nama aplikasi, kelompok, atau kendala..." 
+                    class="w-full pl-10 pr-4 py-2.5 text-sm bg-indigo-50/50 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition-all">
+            </div>
+            
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <select id="filterClass" onchange="renderProjects()" class="w-full sm:w-auto px-3.5 py-2.5 text-sm bg-indigo-50/50 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-700 font-semibold">
+                    <option value="ALL">Semua Kelas</option>
+                    <option value="X1">Kelas X1</option>
+                    <option value="X2">Kelas X2</option>
+                    <option value="X3">Kelas X3</option>
+                    <option value="X4">Kelas X4</option>
+                    <option value="X5">Kelas X5</option>
+                    <option value="X6">Kelas X6</option>
+                    <option value="X7">Kelas X7</option>
+                    <option value="X8">Kelas X8</option>
+                    <option value="X9">Kelas X9</option>
+                    <option value="X10">Kelas X10</option>
+                    <option value="X11">Kelas X11</option>
+                    <option value="X12">Kelas X12</option>
+                </select>
+                <select id="filterGroup" onchange="renderProjects()" class="w-full sm:w-auto px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 font-medium">
+                    <option value="ALL">Semua Kelompok</option>
+                    <option value="1">Kelompok 1</option>
+                    <option value="2">Kelompok 2</option>
+                    <option value="3">Kelompok 3</option>
+                    <option value="4">Kelompok 4</option>
+                    <option value="5">Kelompok 5</option>
+                    <option value="6">Kelompok 6</option>
+                    <option value="7">Kelompok 7</option>
+                    <option value="8">Kelompok 8</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Daftar Project (Grid untuk Siswa) -->
+        <div id="projectGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Kartu project akan dirender di sini oleh JavaScript -->
+        </div>
+
+        <!-- Daftar Project (Tabel Khusus Mode Guru) -->
+        <div id="teacherTableContainer" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                            <th class="py-3.5 px-4">No</th>
+                            <th class="py-3.5 px-4">Kelas</th>
+                            <th class="py-3.5 px-4">Kelompok</th>
+                            <th class="py-3.5 px-4">Nama Aplikasi</th>
+                            <th class="py-3.5 px-4">Tautan</th>
+                            <th class="py-3.5 px-4">Lampiran File</th>
+                            <th class="py-3.5 px-4">Kendala</th>
+                            <th class="py-3.5 px-4 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Baris tabel dirender oleh JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white/90 backdrop-blur-xs rounded-3xl border-2 border-dashed border-indigo-200">
+            <div class="w-16 h-16 bg-gradient-to-br from-indigo-100 to-pink-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xs">
+                <i data-lucide="folder-open" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Belum ada project ditemukan</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">Belum ada karya yang cocok dengan filter ini. Yuk jadi yang pertama mengumpulkan project kelompokmu!</p>
+            <button onclick="toggleFormModal(true)" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl shadow-md shadow-indigo-200">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Kumpulkan Project Sekarang
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer dengan Link Login Guru -->
+    <footer class="bg-white/80 backdrop-blur-md border-t border-indigo-100 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+            <p class="font-medium">&copy; 2026 <span class="font-bold text-indigo-600">Project KKA</span> — SMAN 1 Tasikmalaya</p>
+            <div class="flex items-center gap-4">
+                <button id="footerLoginBtn" onclick="toggleLoginModal(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 font-bold transition-colors">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Login Guru</span>
+                </button>
+                <span id="footerTeacherStatus" class="hidden text-emerald-600 font-bold flex items-center gap-1.5">
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    Login sebagai Admin Guru
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Form Pengumpulan Project -->
+    <div id="formModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-indigo-100 w-full max-w-2xl overflow-hidden my-8">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-white/20 backdrop-blur-xs rounded-xl">
+                        <i data-lucide="rocket" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 id="modalTitle" class="font-extrabold text-lg">Form Pengumpulan Project</h2>
+                        <p class="text-xs text-indigo-100">Karya kelompokmu otomatis tersimpan ke Google Sheet</p>
+                    </div>
+                </div>
+                <button onclick="toggleFormModal(false)" class="p-2 text-white/80 hover:text-white hover:bg-white/20 rounded-xl transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Form Body -->
+            <form id="projectForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+                <input type="hidden" id="editProjectId">
+
+                <!-- Baris 1: Kelas (X1 s.d X12) & Kelompok (1 s.d 8) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kelas *</label>
+                        <select id="studentClass" required 
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                            <option value="" disabled selected>-- Pilih Kelas --</option>
+                            <option value="X1">X1</option>
+                            <option value="X2">X2</option>
+                            <option value="X3">X3</option>
+                            <option value="X4">X4</option>
+                            <option value="X5">X5</option>
+                            <option value="X6">X6</option>
+                            <option value="X7">X7</option>
+                            <option value="X8">X8</option>
+                            <option value="X9">X9</option>
+                            <option value="X10">X10</option>
+                            <option value="X11">X11</option>
+                            <option value="X12">X12</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kelompok *</label>
+                        <select id="studentGroup" required 
+                            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none bg-white">
+                            <option value="" disabled selected>-- Pilih Kelompok --</option>
+                            <option value="1">Kelompok 1</option>
+                            <option value="2">Kelompok 2</option>
+                            <option value="3">Kelompok 3</option>
+                            <option value="4">Kelompok 4</option>
+                            <option value="5">Kelompok 5</option>
+                            <option value="6">Kelompok 6</option>
+                            <option value="7">Kelompok 7</option>
+                            <option value="8">Kelompok 8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Section Tugas -->
+                <div class="pt-2 border-t border-slate-100">
+                    <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                        <i data-lucide="folder-check" class="w-4 h-4"></i>
+                        Detail Pengumpulan Tugas
+                    </p>
+
+                    <div class="space-y-4">
+                        <!-- Nama Aplikasi -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Aplikasi *</label>
+                            <input type="text" id="appName" required placeholder="Contoh: SiKantin - Aplikasi Pemesanan Makanan" 
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                        </div>
+
+                        <!-- Link Aplikasi & URL Video Youtube -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Link Aplikasi (jika tidak ada isi dengan -)*</label>
+                                <input type="url" id="appLink" required placeholder="https://nama-aplikasi.vercel.app" 
+                                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">URL Video YouTube *</label>
+                                <input type="url" id="youtubeUrl" required placeholder="https://youtu.be/..." 
+                                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Upload Laporan Akhir & Upload Poster -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Upload Laporan Akhir -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Upload Laporan Akhir (PDF/DOC) *</label>
+                                <label for="reportFile" class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-indigo-50/50 hover:border-indigo-300 transition-colors px-2 text-center">
+                                    <i data-lucide="file-text" class="w-5 h-5 text-indigo-500 mb-1"></i>
+                                    <p id="reportFileName" class="text-xs text-slate-600 font-medium line-clamp-1">Pilih file Laporan Akhir</p>
+                                    <span class="text-[10px] text-slate-400">PDF / DOCX (Maks. 5MB)</span>
+                                    <input id="reportFile" type="file" class="hidden" accept=".pdf,.doc,.docx" onchange="handleFileSelect(this, 'report')">
+                                </label>
+                            </div>
+
+                            <!-- Upload Poster -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Upload Poster (JPG/PNG/PDF) *</label>
+                                <label for="posterFile" class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-xl cursor-pointer bg-slate-50 hover:bg-indigo-50/50 hover:border-indigo-300 transition-colors px-2 text-center">
+                                    <i data-lucide="image" class="w-5 h-5 text-emerald-500 mb-1"></i>
+                                    <p id="posterFileName" class="text-xs text-slate-600 font-medium line-clamp-1">Pilih file Poster</p>
+                                    <span class="text-[10px] text-slate-400">JPG / PNG / PDF (Maks. 5MB)</span>
+                                    <input id="posterFile" type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" onchange="handleFileSelect(this, 'poster')">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Kendala yang dialami -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kendala yang Dialami Selama Mengerjakan Project *</label>
+                            <textarea id="projectObstacles" rows="3" required placeholder="Ceritakan kendala teknis maupun non-teknis yang kelompok Anda hadapi serta solusinya..." 
+                                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Tombol -->
+                <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+                    <button type="button" onclick="toggleFormModal(false)" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Batal
+                    </button>
+                    <button type="submit" id="submitBtn" class="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 rounded-xl shadow-md shadow-indigo-200 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Simpan ke Google Sheet</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Login Guru -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <div class="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
+                        <i data-lucide="shield" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-bold text-base text-slate-900">Login Panel Guru</h2>
+                </div>
+                <button onclick="toggleLoginModal(false)" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="handleTeacherLogin(event)" class="p-6 space-y-4">
+                <div id="loginError" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+                    Username atau password salah!
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
+                    <input type="text" id="teacherUsername" required placeholder="Masukkan username" 
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                    <input type="password" id="teacherPassword" required placeholder="Masukkan password" 
+                        class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="toggleLoginModal(false)" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm">Masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Detail Project -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden my-8">
+            <div id="detailContent" class="p-6">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kode Google Apps Script (Hardcode Reference untuk Guru) -->
+    <div id="scriptModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h2 class="font-bold text-base text-slate-900">Google Apps Script (Backend Google Sheet)</h2>
+                    <p class="text-xs text-slate-500">Salin kode ini ke Extensions &gt; Apps Script di Google Sheet Anda, lalu Deploy sebagai Web App</p>
+                </div>
+                <button onclick="toggleScriptModal(false)" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-72 leading-relaxed" id="appsScriptCodeBlock">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var folder = DriveApp.getRootFolder(); // Atau ganti dengan DriveApp.getFolderById('ID_FOLDER')
+  var data = JSON.parse(e.postData.contents);
+  
+  var reportUrl = data.reportFileName;
+  if (data.reportBase64) {
+    var reportBlob = Utilities.newBlob(Utilities.base64Decode(data.reportBase64), data.reportMime, data.reportFileName);
+    var reportFile = folder.createFile(reportBlob);
+    reportFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    reportUrl = reportFile.getUrl();
+  }
+
+  var posterUrl = data.posterFileName;
+  if (data.posterBase64) {
+    var posterBlob = Utilities.newBlob(Utilities.base64Decode(data.posterBase64), data.posterMime, data.posterFileName);
+    var posterFile = folder.createFile(posterBlob);
+    posterFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    posterUrl = posterFile.getUrl();
+  }
+
+  sheet.appendRow([
+    new Date(),
+    data.id,
+    data.studentClass,
+    data.studentGroup,
+    data.appName,
+    data.appLink,
+    data.youtubeUrl,
+    reportUrl,
+    posterUrl,
+    data.projectObstacles
+  ]);
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'success',
+    reportUrl: reportUrl,
+    posterUrl: posterUrl
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  var result = [];
+  for (var i = 1; i < rows.length; i++) {
+    result.push({
+      submittedAt: rows[i][0],
+      id: rows[i][1],
+      studentClass: rows[i][2],
+      studentGroup: rows[i][3],
+      appName: rows[i][4],
+      appLink: rows[i][5],
+      youtubeUrl: rows[i][6],
+      reportUrl: rows[i][7],
+      posterUrl: rows[i][8],
+      projectObstacles: rows[i][9]
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}</div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-500">Endpoint Hardcoded: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600">GOOGLE_SCRIPT_URL</code></span>
+                    <button onclick="copyAppsScript()" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Salin Kode Script</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toastMessage">Berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // KONFIGURASI GOOGLE APPS SCRIPT (HARDCODED LANGSUNG DI APLIKASI)
+        // Ganti URL di bawah ini dengan URL Web App Deployment Google Apps Script Anda
+        // =========================================================================
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-2WFQj_jz6WVqVJx9CliRHPiAbuztsV0QOZllY9flRQ_LYthE0K9Duf1YQTIqpGl3/exec";
+
+        // Kredensial Login Guru (Hardcoded sesuai permintaan)
+        const TEACHER_USER = "admin";
+        const TEACHER_PASS = "admin1234";
+
+        // Data awal contoh (Fallback & Cache lokal)
+        const defaultProjects = [
+            {
+                id: 'PRJ-101',
+                studentClass: 'X1',
+                studentGroup: '1',
+                appName: 'SiKantin - Sistem Pre-Order Kantin Sekolah',
+                appLink: 'https://sikantin-sekolah.vercel.app',
+                youtubeUrl: 'https://youtube.com/watch?v=demo_sikantin',
+                reportFileName: 'Laporan_Akhir_Kelompok1_X1.pdf',
+                reportUrl: '#lampiran-laporan',
+                posterFileName: 'Poster_SiKantin_Kel1.png',
+                posterUrl: '#lampiran-poster',
+                projectObstacles: 'Sempat mengalami kendala saat sinkronisasi stok menu secara real-time ketika banyak siswa memesan bersamaan, namun berhasil diatasi dengan optimasi query database.',
+                submittedAt: '09 Des 2026, 08:30'
+            },
+            {
+                id: 'PRJ-102',
+                studentClass: 'X8',
+                studentGroup: '4',
+                appName: 'EduTrack - Monitoring Absensi & Jurnal Kelas',
+                appLink: 'https://edutrack-x8.netlify.app',
+                youtubeUrl: 'https://youtu.be/demo_edutrack',
+                reportFileName: 'Laporan_Project_EduTrack.pdf',
+                reportUrl: '#lampiran-laporan',
+                posterFileName: 'Poster_EduTrack_X8.jpg',
+                posterUrl: '#lampiran-poster',
+                projectObstacles: 'Kesulitan dalam mendesain tampilan agar responsif di layar ponsel guru serta pembagian waktu pengerjaan antar anggota kelompok.',
+                submittedAt: '09 Des 2026, 09:45'
+            }
+        ];
+
+        // State Aplikasi
+        let projects = JSON.parse(localStorage.getItem('edusubmit_x_projects')) || defaultProjects;
+        let isTeacherLoggedIn = sessionStorage.getItem('edusubmit_teacher_auth') === 'true';
+
+        // State File Upload sementara
+        let currentReportFile = { name: '', base64: '', mime: '' };
+        let currentPosterFile = { name: '', base64: '', mime: '' };
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            updateTeacherUI();
+            renderProjects();
+        });
+
+        // Simpan ke localStorage sebagai cache
+        function saveToStorage() {
+            localStorage.setItem('edusubmit_x_projects', JSON.stringify(projects));
+        }
+
+        // =========================================================================
+        // FUNGSI AUTENTIKASI GURU (admin / admin1234)
+        // =========================================================================
+        function toggleLoginModal(show) {
+            const modal = document.getElementById('loginModal');
+            const errBox = document.getElementById('loginError');
+            if (show) {
+                errBox.classList.add('hidden');
+                document.getElementById('teacherUsername').value = '';
+                document.getElementById('teacherPassword').value = '';
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleTeacherLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('teacherUsername').value.trim();
+            const pass = document.getElementById('teacherPassword').value;
+
+            if (user === TEACHER_USER && pass === TEACHER_PASS) {
+                isTeacherLoggedIn = true;
+                sessionStorage.setItem('edusubmit_teacher_auth', 'true');
+                toggleLoginModal(false);
+                updateTeacherUI();
+                renderProjects();
+                showToast('Login berhasil! Selamat datang, Admin Guru.');
+            } else {
+                document.getElementById('loginError').classList.remove('hidden');
+            }
+        }
+
+        function logoutTeacher() {
+            isTeacherLoggedIn = false;
+            sessionStorage.removeItem('edusubmit_teacher_auth');
+            updateTeacherUI();
+            renderProjects();
+            showToast('Anda telah keluar dari Mode Guru.');
+        }
+
+        function updateTeacherUI() {
+            const teacherBadge = document.getElementById('teacherBadge');
+            const btnExportExcel = document.getElementById('btnExportExcel');
+            const btnScriptGuide = document.getElementById('btnScriptGuide');
+            const footerLoginBtn = document.getElementById('footerLoginBtn');
+            const footerTeacherStatus = document.getElementById('footerTeacherStatus');
+
+            if (isTeacherLoggedIn) {
+                teacherBadge.classList.remove('hidden');
+                teacherBadge.classList.add('flex');
+                btnExportExcel.classList.remove('hidden');
+                btnScriptGuide.classList.remove('hidden');
+                footerLoginBtn.classList.add('hidden');
+                footerTeacherStatus.classList.remove('hidden');
+            } else {
+                teacherBadge.classList.add('hidden');
+                teacherBadge.classList.remove('flex');
+                btnExportExcel.classList.add('hidden');
+                btnScriptGuide.classList.add('hidden');
+                footerLoginBtn.classList.remove('hidden');
+                footerTeacherStatus.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // FUNGSI MODAL FORM & PENANGANAN FILE UPLOAD
+        // =========================================================================
+        function toggleFormModal(show, editId = null) {
+            const modal = document.getElementById('formModal');
+            const form = document.getElementById('projectForm');
+            const modalTitle = document.getElementById('modalTitle');
+            const submitBtn = document.getElementById('submitBtn');
+
+            if (show) {
+                form.reset();
+                currentReportFile = { name: '', base64: '', mime: '' };
+                currentPosterFile = { name: '', base64: '', mime: '' };
+                document.getElementById('reportFileName').textContent = 'Pilih file Laporan Akhir';
+                document.getElementById('posterFileName').textContent = 'Pilih file Poster';
+                document.getElementById('editProjectId').value = '';
+
+                if (editId) {
+                    const project = projects.find(p => p.id === editId);
+                    if (project) {
+                        modalTitle.textContent = 'Edit Data Project Siswa';
+                        submitBtn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan Perubahan</span>';
+                        document.getElementById('editProjectId').value = project.id;
+                        document.getElementById('studentClass').value = project.studentClass;
+                        document.getElementById('studentGroup').value = project.studentGroup;
+                        document.getElementById('appName').value = project.appName;
+                        document.getElementById('appLink').value = project.appLink;
+                        document.getElementById('youtubeUrl').value = project.youtubeUrl;
+                        document.getElementById('projectObstacles').value = project.projectObstacles;
+                        document.getElementById('reportFileName').textContent = project.reportFileName || 'File tersimpan';
+                        document.getElementById('posterFileName').textContent = project.posterFileName || 'File tersimpan';
+                    }
+                } else {
+                    modalTitle.textContent = 'Form Pengumpulan Project';
+                    submitBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Simpan ke Google Sheet</span>';
+                }
+
+                modal.classList.remove('hidden');
+                lucide.createIcons();
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function handleFileSelect(input, type) {
+            const file = input.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Ukuran file maksimal 5MB!');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Data = e.target.result.split(',')[1];
+                if (type === 'report') {
+                    currentReportFile = { name: file.name, base64: base64Data, mime: file.type };
+                    document.getElementById('reportFileName').textContent = file.name;
+                } else if (type === 'poster') {
+                    currentPosterFile = { name: file.name, base64: base64Data, mime: file.type };
+                    document.getElementById('posterFileName').textContent = file.name;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // =========================================================================
+        // PENGIRIMAN DATA KE GOOGLE SHEET & PENYIMPANAN LOKAL
+        // =========================================================================
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('editProjectId').value;
+            const studentClass = document.getElementById('studentClass').value;
+            const studentGroup = document.getElementById('studentGroup').value;
+            const appName = document.getElementById('appName').value.trim();
+            const appLink = document.getElementById('appLink').value.trim();
+            const youtubeUrl = document.getElementById('youtubeUrl').value.trim();
+            const projectObstacles = document.getElementById('projectObstacles').value.trim();
+
+            if (!editId && (!currentReportFile.name || !currentPosterFile.name)) {
+                showToast('Harap unggah Laporan Akhir dan Poster terlebih dahulu!');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Mengirim ke G-Sheet...</span>';
+            lucide.createIcons();
+
+            const now = new Date();
+            const formattedDate = now.toLocaleDateString('id-ID', {
+                day: '2-digit', month: 'short', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const projectId = editId || ('PRJ-' + Math.floor(100 + Math.random() * 900));
+
+            const payload = {
+                id: projectId,
+                studentClass,
+                studentGroup,
+                appName,
+                appLink,
+                youtubeUrl,
+                reportFileName: currentReportFile.name || 'Laporan_Terlampir.pdf',
+                reportBase64: currentReportFile.base64,
+                reportMime: currentReportFile.mime,
+                posterFileName: currentPosterFile.name || 'Poster_Terlampir.png',
+                posterBase64: currentPosterFile.base64,
+                posterMime: currentPosterFile.mime,
+                projectObstacles,
+                submittedAt: formattedDate
+            };
+
+            try {
+                if (!GOOGLE_SCRIPT_URL.includes("HARDCODED_EDUSUBMIT")) {
+                    await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                }
+            } catch (err) {
+                console.warn('Info Pengiriman Google Sheet:', err);
+            }
+
+            if (editId) {
+                const idx = projects.findIndex(p => p.id === editId);
+                if (idx !== -1) {
+                    projects[idx] = {
+                        ...projects[idx],
+                        studentClass,
+                        studentGroup,
+                        appName,
+                        appLink,
+                        youtubeUrl,
+                        reportFileName: currentReportFile.name || projects[idx].reportFileName,
+                        posterFileName: currentPosterFile.name || projects[idx].posterFileName,
+                        projectObstacles
+                    };
+                }
+                showToast('Data project berhasil diperbarui!');
+            } else {
+                projects.unshift({
+                    id: projectId,
+                    studentClass,
+                    studentGroup,
+                    appName,
+                    appLink,
+                    youtubeUrl,
+                    reportFileName: payload.reportFileName,
+                    reportUrl: '#lampiran-laporan',
+                    posterFileName: payload.posterFileName,
+                    posterUrl: '#lampiran-poster',
+                    projectObstacles,
+                    submittedAt: formattedDate
+                });
+                showToast('Project berhasil dikumpulkan & disinkronkan ke Google Sheet!');
+            }
+
+            saveToStorage();
+            renderProjects();
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+            toggleFormModal(false);
+        }
+
+        async function syncFromGoogleSheet() {
+            const syncIcon = document.getElementById('syncIcon');
+            const statusText = document.getElementById('gsheetStatusText');
+            syncIcon.classList.add('animate-spin');
+            statusText.textContent = 'Menyinkronkan data dengan Google Sheet...';
+
+            try {
+                if (!GOOGLE_SCRIPT_URL.includes("HARDCODED_EDUSUBMIT")) {
+                    const response = await fetch(GOOGLE_SCRIPT_URL);
+                    const data = await response.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        projects = data.reverse();
+                        saveToStorage();
+                    }
+                }
+                setTimeout(() => {
+                    syncIcon.classList.remove('animate-spin');
+                    statusText.textContent = 'Tersinkronisasi dengan Google Sheet (Terakhir diperbarui barusan).';
+                    renderProjects();
+                    showToast('Data berhasil dimuat ulang dari Google Sheet!');
+                }, 600);
+            } catch (error) {
+                syncIcon.classList.remove('animate-spin');
+                statusText.textContent = 'Menggunakan cache lokal (Pastikan URL Web App Apps Script sudah dipasang).';
+                showToast('Sinkronisasi selesai (Mode Cache Lokal).');
+            }
+        }
+
+        // =========================================================================
+        // RENDER UI DAFTAR PROJECT & DETAIL
+        // =========================================================================
+        function renderProjects() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const classFilter = document.getElementById('filterClass').value;
+            const groupFilter = document.getElementById('filterGroup').value;
+
+            // Update Statistik (Total Project, Jumlah Kelas unik, Jumlah Kelompok unik)
+            document.getElementById('stat-total').textContent = projects.length;
+            const uniqueClasses = new Set(projects.map(p => p.studentClass));
+            document.getElementById('stat-classes').textContent = uniqueClasses.size;
+            const uniqueGroups = new Set(projects.map(p => `${p.studentClass}-${p.studentGroup}`));
+            document.getElementById('stat-groups').textContent = uniqueGroups.size;
+
+            // Filter
+            const filtered = projects.filter(p => {
+                const matchSearch = p.appName.toLowerCase().includes(searchQuery) ||
+                                    p.projectObstacles.toLowerCase().includes(searchQuery) ||
+                                    `kelompok ${p.studentGroup}`.includes(searchQuery) ||
+                                    `kelas ${p.studentClass.toLowerCase()}`.includes(searchQuery) ||
+                                    p.studentClass.toLowerCase().includes(searchQuery);
+                const matchClass = classFilter === 'ALL' || p.studentClass === classFilter;
+                const matchGroup = groupFilter === 'ALL' || String(p.studentGroup) === groupFilter;
+                return matchSearch && matchClass && matchGroup;
+            });
+
+            const grid = document.getElementById('projectGrid');
+            const tableContainer = document.getElementById('teacherTableContainer');
+            const tableBody = document.getElementById('teacherTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                tableBody.innerHTML = '';
+                grid.classList.add('hidden');
+                tableContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // TAMPILAN TABEL KHUSUS MODE GURU
+            if (isTeacherLoggedIn) {
+                grid.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+
+                tableBody.innerHTML = filtered.map((project, index) => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-3.5 px-4 text-slate-500 font-medium">${index + 1}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg">
+                                ${escapeHTML(project.studentClass)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-slate-700">Kelompok ${escapeHTML(project.studentGroup)}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-900 max-w-[200px] truncate" title="${escapeHTML(project.appName)}">
+                                ${escapeHTML(project.appName)}
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHTML(project.submittedAt)}</div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <div class="flex flex-col gap-1.5">
+                                <a href="${escapeHTML(project.appLink)}" target="_blank" rel="noopener noreferrer" 
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                                    <span>Link App</span>
+                                </a>
+                                <a href="${escapeHTML(project.youtubeUrl)}" target="_blank" rel="noopener noreferrer" 
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline">
+                                    <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                                    <span>YouTube</span>
+                                </a>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs">
+                            <div class="space-y-1 max-w-[180px]">
+                                <div class="flex items-center gap-1.5 text-slate-600 truncate" title="${escapeHTML(project.reportFileName)}">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+                                    <span class="truncate">${escapeHTML(project.reportFileName || '-')}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-slate-600 truncate" title="${escapeHTML(project.posterFileName)}">
+                                    <i data-lucide="image" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                                    <span class="truncate">${escapeHTML(project.posterFileName || '-')}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="text-xs text-slate-600 line-clamp-2 max-w-[220px]" title="${escapeHTML(project.projectObstacles)}">
+                                ${escapeHTML(project.projectObstacles)}
+                            </p>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <div class="inline-flex items-center gap-1">
+                                <button onclick="viewDetail('${project.id}')" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Lihat Detail">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="toggleFormModal(true, '${project.id}')" class="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition-colors" title="Edit Data">
+                                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="deleteProject('${project.id}')" class="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Hapus Data">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+
+                lucide.createIcons();
+                return;
+            }
+
+            // TAMPILAN KARTU (GRID) UNTUK SISWA
+            tableContainer.classList.add('hidden');
+            grid.classList.remove('hidden');
+
+            // Variasi warna gradasi header & badge per kelas agar lebih ceria untuk siswa SMA
+            const cardThemes = [
+                { topBar: 'from-indigo-500 via-purple-500 to-pink-500', badge: 'bg-indigo-100 text-indigo-700 border-indigo-200', groupBadge: 'bg-pink-100 text-pink-700 border-pink-200' },
+                { topBar: 'from-emerald-400 via-teal-500 to-cyan-500', badge: 'bg-emerald-100 text-emerald-700 border-emerald-200', groupBadge: 'bg-cyan-100 text-cyan-700 border-cyan-200' },
+                { topBar: 'from-amber-400 via-orange-500 to-rose-500', badge: 'bg-amber-100 text-amber-800 border-amber-200', groupBadge: 'bg-rose-100 text-rose-700 border-rose-200' },
+                { topBar: 'from-blue-500 via-violet-500 to-fuchsia-500', badge: 'bg-blue-100 text-blue-700 border-blue-200', groupBadge: 'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200' }
+            ];
+
+            grid.innerHTML = filtered.map((project, idx) => {
+                const classNum = parseInt(project.studentClass.replace(/\D/g, ''), 10) || idx;
+                const theme = cardThemes[classNum % cardThemes.length];
+
+                return `
+                    <div class="bg-white/95 backdrop-blur-xs rounded-3xl border border-indigo-100/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
+                        <!-- Strip Warna Gradasi Atas -->
+                        <div class="h-2 w-full bg-gradient-to-r ${theme.topBar}"></div>
+
+                        <div class="p-5">
+                            <!-- Header Kartu: Kelas & Kelompok -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-3 py-1 text-xs font-extrabold border rounded-full ${theme.badge}">
+                                        Kelas ${escapeHTML(project.studentClass)}
+                                    </span>
+                                    <span class="px-3 py-1 text-xs font-bold border rounded-full ${theme.groupBadge}">
+                                        Kelompok ${escapeHTML(project.studentGroup)}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Nama Aplikasi -->
+                            <h3 class="font-extrabold text-base sm:text-lg text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 mb-2.5" title="${escapeHTML(project.appName)}">
+                                ${escapeHTML(project.appName)}
+                            </h3>
+
+                            <!-- Kendala Singkat -->
+                            <div class="bg-gradient-to-br from-slate-50 to-indigo-50/40 p-3.5 rounded-2xl border border-indigo-100/60 mb-4">
+                                <p class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                    <i data-lucide="message-square-warning" class="w-3.5 h-3.5"></i>
+                                    Kendala Project:
+                                </p>
+                                <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                                    ${escapeHTML(project.projectObstacles)}
+                                </p>
+                            </div>
+
+                            <!-- File Lampiran Badges -->
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center gap-2 text-slate-700 bg-indigo-50/60 px-3 py-2 rounded-xl border border-indigo-100">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                                    <span class="truncate font-semibold">${escapeHTML(project.reportFileName || 'Laporan_Akhir.pdf')}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-700 bg-emerald-50/60 px-3 py-2 rounded-xl border border-emerald-100">
+                                    <i data-lucide="image" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                    <span class="truncate font-semibold">${escapeHTML(project.posterFileName || 'Poster_Project.png')}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer Kartu: Tautan & Detail -->
+                        <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <a href="${escapeHTML(project.appLink)}" target="_blank" rel="noopener noreferrer" 
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-indigo-500 to-blue-600 hover:from-indigo-600 hover:to-blue-700 rounded-xl shadow-xs transition-all" title="Buka Aplikasi">
+                                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                                    <span>Aplikasi</span>
+                                </a>
+                                <a href="${escapeHTML(project.youtubeUrl)}" target="_blank" rel="noopener noreferrer" 
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 rounded-xl shadow-xs transition-all" title="Tonton Demo YouTube">
+                                    <i data-lucide="youtube" class="w-3.5 h-3.5"></i>
+                                    <span>Video</span>
+                                </a>
+                            </div>
+                            <button onclick="viewDetail('${project.id}')" class="text-xs font-extrabold text-purple-600 hover:text-pink-600 transition-colors">
+                                Detail &rarr;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function viewDetail(id) {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+
+            content.innerHTML = `
+                <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2.5 py-1 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg">Kelas ${escapeHTML(project.studentClass)}</span>
+                            <span class="px-2.5 py-1 text-xs font-bold bg-slate-100 text-slate-700 rounded-lg">Kelompok ${escapeHTML(project.studentGroup)}</span>
+                            <span class="text-xs text-slate-400">${escapeHTML(project.submittedAt)}</span>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900">${escapeHTML(project.appName)}</h2>
+                    </div>
+                    <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="py-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <a href="${escapeHTML(project.appLink)}" target="_blank" rel="noopener noreferrer" 
+                            class="flex items-center justify-between p-3 rounded-xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-indigo-700 transition-colors">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="external-link" class="w-4 h-4"></i>
+                                <span class="text-xs font-bold">Buka Link Aplikasi</span>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                        <a href="${escapeHTML(project.youtubeUrl)}" target="_blank" rel="noopener noreferrer" 
+                            class="flex items-center justify-between p-3 rounded-xl border border-red-200 bg-red-50/50 hover:bg-red-50 text-red-700 transition-colors">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="youtube" class="w-4 h-4"></i>
+                                <span class="text-xs font-bold">Tonton Video YouTube</span>
+                            </div>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase mb-1">File Laporan Akhir</p>
+                            <p class="text-xs font-semibold text-slate-800 flex items-center gap-1.5 break-all">
+                                <i data-lucide="file-text" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                                ${escapeHTML(project.reportFileName || '-')}
+                            </p>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase mb-1">File Poster Project</p>
+                            <p class="text-xs font-semibold text-slate-800 flex items-center gap-1.5 break-all">
+                                <i data-lucide="image" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+                                ${escapeHTML(project.posterFileName || '-')}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kendala Selama Mengerjakan Project</h4>
+                        <div class="p-3.5 bg-amber-50/50 border border-amber-200/70 rounded-xl text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                            ${escapeHTML(project.projectObstacles)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex justify-end">
+                    <button onclick="document.getElementById('detailModal').classList.add('hidden')" class="px-5 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 rounded-xl">
+                        Tutup
+                    </button>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function deleteProject(id) {
+            if (!isTeacherLoggedIn) return;
+            projects = projects.filter(p => p.id !== id);
+            saveToStorage();
+            renderProjects();
+            showToast('Data project berhasil dihapus.');
+        }
+
+        // =========================================================================
+        // UTILITAS GURU: EKSPOR EXCEL (.XLSX) & MODAL GOOGLE APPS SCRIPT
+        // =========================================================================
+        function exportToExcel() {
+            if (!isTeacherLoggedIn) return;
+            if (projects.length === 0) {
+                showToast('Tidak ada data untuk diekspor.');
+                return;
+            }
+
+            const excelData = projects.map((p, idx) => ({
+                'No': idx + 1,
+                'ID Project': p.id,
+                'Kelas': p.studentClass,
+                'Kelompok': `Kelompok ${p.studentGroup}`,
+                'Nama Aplikasi': p.appName || '',
+                'Link Aplikasi': p.appLink || '',
+                'URL Video YouTube': p.youtubeUrl || '',
+                'File Laporan Akhir': p.reportFileName || '',
+                'File Poster': p.posterFileName || '',
+                'Kendala Project': p.projectObstacles || '',
+                'Waktu Pengumpulan': p.submittedAt || ''
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            
+            // Atur lebar kolom otomatis agar rapi saat dibuka di Excel
+            worksheet['!cols'] = [
+                { wch: 5 },  // No
+                { wch: 12 }, // ID
+                { wch: 10 }, // Kelas
+                { wch: 14 }, // Kelompok
+                { wch: 32 }, // Nama Aplikasi
+                { wch: 30 }, // Link Aplikasi
+                { wch: 30 }, // URL YouTube
+                { wch: 28 }, // File Laporan
+                { wch: 28 }, // File Poster
+                { wch: 45 }, // Kendala
+                { wch: 20 }  // Waktu
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Rekap Project Siswa');
+
+            const fileName = `Rekap_Project_Siswa_${new Date().toISOString().slice(0, 10)}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+            showToast('File Excel (.xlsx) berhasil diunduh!');
+        }
+
+        function toggleScriptModal(show) {
+            const modal = document.getElementById('scriptModal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function copyAppsScript() {
+            const codeText = document.getElementById('appsScriptCodeBlock').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showToast('Kode Google Apps Script disalin ke clipboard!');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
